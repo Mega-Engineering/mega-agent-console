@@ -39,3 +39,6 @@ dist-ssr
 
 # Python caches (skill scripts)
 __pycache__/
+
+# Local wrangler state
+.wrangler/
