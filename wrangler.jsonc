@@ -3,6 +3,10 @@
   "name": "mega-agent-console",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-17",
+  // The site lives on its workers.dev address, so that stays on. Preview addresses stay off: each
+  // uploaded version would get a public one, letting old or unmerged code reach the live API.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
