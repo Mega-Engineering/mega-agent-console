@@ -37,13 +37,17 @@ async function forwardToApi(request: Request, url: URL, env: Env): Promise<Respo
     console.error("MEGA server unreachable", error);
     return Response.json(
       { error: NOT_RUNNING },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+      },
     );
   }
 
-  if (upstream.headers.has("Cache-Control")) return upstream;
   const response = new Response(upstream.body, upstream);
-  response.headers.set("Cache-Control", "no-store");
+  // API responses share the console's origin, and public/_headers covers static files only.
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  if (!response.headers.has("Cache-Control")) response.headers.set("Cache-Control", "no-store");
   return response;
 }
 

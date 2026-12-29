@@ -138,4 +138,43 @@ describe("worker", () => {
     const response = await worker.fetch(new Request(`${SITE}/assets/missing.js`), env);
     expect(response.status).toBe(404);
   });
+
+  it.each([
+    ["without a cache header", {}],
+    ["with its own cache header", { "Cache-Control": "private, no-store" }],
+  ])("marks a forwarded response nosniff (%s)", async (_name, extra) => {
+    const { env } = setup(async () => {
+      const headers = new Headers(extra);
+      headers.append("Set-Cookie", "a=1");
+      headers.append("Set-Cookie", "b=2");
+      return new Response("body", { status: 201, headers });
+    });
+    const response = await worker.fetch(new Request(`${SITE}/api/file`), env);
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(response.status).toBe(201);
+    expect(response.headers.getSetCookie()).toEqual(["a=1", "b=2"]);
+    expect(response.body).toBeInstanceOf(ReadableStream);
+    expect(await response.text()).toBe("body");
+  });
+
+  it.each([204, 304])("marks an empty %i nosniff", async (status) => {
+    const { env } = setup(
+      async () => new Response(null, { status, headers: { "Cache-Control": "private" } }),
+    );
+    const response = await worker.fetch(new Request(`${SITE}/api/file`), env);
+    expect(response.status).toBe(status);
+    expect(response.body).toBeNull();
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+
+  it("marks its own 503 nosniff", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { env } = setup(async () => {
+      throw new Error("down");
+    });
+    const response = await worker.fetch(new Request(`${SITE}/api/jobs`), env);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    log.mockRestore();
+  });
 });

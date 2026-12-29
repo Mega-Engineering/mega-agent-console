@@ -6,8 +6,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // No not_found_handling on purpose: a missing file must stay a 404, because agents and asset
-    // loading rely on it.
+    // No not_found_handling on purpose: missing files return 404 today, and that must not change.
 
     // These paths always run the Worker. Existing files are served without it.
     "run_worker_first": ["/api/*", "/healthz"]
