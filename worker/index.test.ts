@@ -131,4 +131,11 @@ describe("worker", () => {
       expect(apiFetch).not.toHaveBeenCalled();
     },
   );
+
+  it("keeps a missing file as a 404", async () => {
+    const { env, assetsFetch } = setup();
+    assetsFetch.mockResolvedValue(new Response(null, { status: 404 }));
+    const response = await worker.fetch(new Request(`${SITE}/assets/missing.js`), env);
+    expect(response.status).toBe(404);
+  });
 });

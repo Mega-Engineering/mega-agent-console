@@ -6,8 +6,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    // Only these paths run the Worker; every other request is served straight from the static files.
+    // No not_found_handling on purpose: a missing file must stay a 404, because agents and asset
+    // loading rely on it.
+
+    // These paths always run the Worker. Existing files are served without it.
     "run_worker_first": ["/api/*", "/healthz"]
   },
   // The mega-api service: 127.0.0.1:5261 on the server PC, through the mega-server tunnel.
