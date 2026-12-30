@@ -3,10 +3,10 @@
   "name": "mega-agent-console",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-17",
-  // The site lives on its workers.dev address, so that stays on. Preview addresses stay off: each
-  // uploaded version would get a public one, letting old or unmerged code reach the live API.
+  // The site lives on its workers.dev address, so that stays on. On this TEST branch preview
+  // addresses are on, so that the branch can be tried out. main keeps them off.
   "workers_dev": true,
-  "preview_urls": false,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -16,5 +16,9 @@
     "run_worker_first": ["/api/*", "/healthz"]
   },
   // The mega-api service: 127.0.0.1:5261 on the server PC, through the mega-server tunnel.
-  "vpc_services": [{ "binding": "API", "service_id": "01a2c29d-8192-76f3-9167-78c728f1575e" }]
+  "vpc_services": [{ "binding": "API", "service_id": "01a2c29d-8192-76f3-9167-78c728f1575e" }],
+  // TEST BRANCH ONLY, never merge into main: the branch preview reaches the same server PC.
+  "previews": {
+    "vpc_services": [{ "binding": "API", "service_id": "01a2c29d-8192-76f3-9167-78c728f1575e" }]
+  }
 }
