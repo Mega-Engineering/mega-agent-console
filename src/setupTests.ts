@@ -10,6 +10,7 @@ class ResizeObserverStub {
 globalThis.ResizeObserver ??= ResizeObserverStub;
 
 // cmdk also calls scrollIntoView on the active item, which jsdom doesn't implement.
-if (!Element.prototype.scrollIntoView) {
+// Tests that run in the node environment (worker/) have no Element at all.
+if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
